@@ -20,11 +20,14 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception{
+    public SecurityFilterChain securityFilterChain(HttpSecurity http)
+            throws Exception {
 
         http.authorizeHttpRequests(auth -> auth
-                .requestMatchers(HttpMethod.POST,"/api/users/register").permitAll()
-                .anyRequest().authenticated())
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/users/register",
+                                "/api/auth/login").permitAll()
+                        .anyRequest().authenticated())
                 .csrf(csrf -> csrf.disable());
 
         http.sessionManagement(session -> session
@@ -38,12 +41,8 @@ public class SecurityConfig {
             UserDetailsService userDetailsService,
             PasswordEncoder passwordEncoder) {
 
-        // Step 1: Create DaoAuthenticationProvider object
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
-        // Step 2: Set the password encoder
         provider.setPasswordEncoder(passwordEncoder);
-
-        // Step 3: Return the provider
         return  provider;
     }
 
