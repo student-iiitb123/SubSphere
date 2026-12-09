@@ -1,6 +1,7 @@
 package com.subsphere.subsphere.controller.AuthController;
 
 import com.subsphere.subsphere.dto.LoginRequest;
+import com.subsphere.subsphere.dto.LoginResponse;
 import com.subsphere.subsphere.entity.User;
 import com.subsphere.subsphere.service.AuthService;
 import jakarta.validation.Valid;
@@ -17,15 +18,15 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<String> login(
+    public ResponseEntity<LoginResponse> login(
             @Valid @RequestBody LoginRequest loginRequest) {
 
         System.out.println("Controller reached");
 
-        authService.login(loginRequest);
+        LoginResponse response =authService.login(loginRequest);
 
         System.out.println("Authentication successful");
 
-        return ResponseEntity.ok("Login successful");
+        return ResponseEntity.ok(response);
     }
 }
