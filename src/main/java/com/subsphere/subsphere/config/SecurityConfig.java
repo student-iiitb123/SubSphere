@@ -17,9 +17,10 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 
 @Configuration
+@EnableMethodSecurity
 public class SecurityConfig {
 
     private  final JwtAuthenticationFilter jwtAuthenticationFilter;
@@ -33,14 +34,32 @@ public class SecurityConfig {
             throws Exception {
 
         http.authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.POST,
-                                "/api/users/register",
-                                "/api/auth/login").permitAll()
-                        .anyRequest().authenticated())
-                .csrf(csrf -> csrf.disable());
+
+                .requestMatchers(HttpMethod.POST,
+                        "/api/users/register",
+                        "/api/auth/login")
+                .permitAll()
+
+                .requestMatchers(HttpMethod.GET, "/api/plans/**")
+                .hasAnyRole("ADMIN", "CUSTOMER")
+                .requestMatchers(HttpMethod.GET, "/api/users/me")
+                .hasAnyRole("ADMIN", "CUSTOMER")
+
+                .requestMatchers("/api/users/**")
+                .hasRole("ADMIN")
+                .requestMatchers("/api/plans/**")
+                .hasRole("ADMIN")
+
+
+
+                .anyRequest().authenticated()
+        );
+
+        http.csrf(csrf -> csrf.disable());
 
         http.sessionManagement(session -> session
-                .sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+                .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+        );
 
         http.addFilterBefore(
                 jwtAuthenticationFilter,
@@ -60,6 +79,7 @@ public class SecurityConfig {
                     response.getWriter().write("Access denied");
                 })
         );
+
         return http.build();
     }
     @Bean

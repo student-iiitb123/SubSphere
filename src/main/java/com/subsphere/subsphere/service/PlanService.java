@@ -13,6 +13,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -29,7 +30,7 @@ public class PlanService {
         this.planRepository = planRepository;
     }
 
-
+    @PreAuthorize("hasRole('ADMIN')")
     //create plan service api
     public PlanResponse createPlan(PlanRequest request) {
         boolean check = planRepository.existsByName(request.getName());
@@ -67,7 +68,7 @@ public class PlanService {
         }
 
 
-
+    @PreAuthorize("hasAnyRole('ADMIN', 'CUSTOMER')")
     public List<PlanResponse> getAllPlans(){
        List<Plan> plan = planRepository.findAll();
          return plan.stream()
@@ -81,6 +82,7 @@ public class PlanService {
 
 
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'CUSTOMER')")
     public PlanResponse getPlanById(Long id) {
         Plan plan = planRepository.findById(id)
                 .orElseThrow(() -> new PlanNotFoundException(
@@ -91,7 +93,7 @@ public class PlanService {
 
 
 
-
+    @PreAuthorize("hasRole('ADMIN')")
     @Transactional
     public PlanResponse updatePlan(Long id, PlanRequest request) {
         Plan plan = planRepository.findById(id)
@@ -116,7 +118,7 @@ public class PlanService {
 
 
 
-
+    @PreAuthorize("hasAnyRole('ADMIN', 'CUSTOMER')")
     public Page<PlanResponse> getPaginatedPlans(
             int page,
             int size,
@@ -166,7 +168,7 @@ public class PlanService {
 
 
     }
-
+    @PreAuthorize("hasRole('ADMIN')")
     @Transactional
     public void deactivatePlan(Long id) {
 

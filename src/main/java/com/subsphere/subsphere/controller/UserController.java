@@ -4,11 +4,13 @@ import com.subsphere.subsphere.dto.UpdateUserRequest;
 import com.subsphere.subsphere.dto.UserRegistrationRequest;
 import com.subsphere.subsphere.dto.UserResponse;
 import com.subsphere.subsphere.entity.User;
+import com.subsphere.subsphere.security.CustomUserDetails;
 import com.subsphere.subsphere.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -108,5 +110,16 @@ public class UserController {
         userService.deactivateUser(id);
 
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<UserResponse> getMyProfile(
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+
+        Long id = userDetails.getId();
+
+        UserResponse response = userService.getMyProfile(id);
+
+        return ResponseEntity.ok(response);
     }
 }

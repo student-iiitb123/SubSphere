@@ -6,9 +6,9 @@ import com.subsphere.subsphere.dto.UserResponse;
 import com.subsphere.subsphere.entity.User;
 import com.subsphere.subsphere.entity.UserRole;
 import com.subsphere.subsphere.exception.DuplicateEmailException;
-import com.subsphere.subsphere.exception.PlanNotFoundException;
 import com.subsphere.subsphere.exception.UserNotFoundException;
 import com.subsphere.subsphere.repository.UserRepository;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -16,9 +16,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.nio.charset.StandardCharsets;
-import java.nio.file.attribute.UserPrincipalNotFoundException;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -52,22 +52,25 @@ public class UserService {
 
     public UserResponse registerUser(
             UserRegistrationRequest request) {
-            String email = request.getEmail()
-                       .trim()
-                       .toLowerCase(Locale.ROOT);
 
+        String email = request.getEmail()
+                .trim()
+                .toLowerCase(Locale.ROOT);
 
-            if(userRepository.existsByEmail(email)){
-            throw new DuplicateEmailException("Email is already exist");
+        if (userRepository.existsByEmail(email)) {
+            throw new DuplicateEmailException(
+                    "Email is already registered");
         }
-            if (request.getPassword()
+
+        if (request.getPassword()
                 .getBytes(StandardCharsets.UTF_8).length > 72) {
 
             throw new IllegalArgumentException(
                     "Password cannot exceed 72 bytes");
         }
 
-      String hashedPassword = passwordEncoder.encode(request.getPassword());
+        String hashedPassword =
+                passwordEncoder.encode(request.getPassword());
 
         User user = new User();
 
@@ -77,63 +80,66 @@ public class UserService {
         user.setRole(UserRole.CUSTOMER);
         user.setActive(true);
 
-       User savedUser = userRepository.save(user);
+        User savedUser = userRepository.save(user);
 
-       return  mapToResponse(savedUser);
-
-
-
-
+        return mapToResponse(savedUser);
     }
 
-
+    @PreAuthorize("hasRole('ADMIN')")
     public UserResponse getUserById(Long id) {
 
         Optional<User> user = userRepository.findById(id);
+
         if (!user.isPresent()) {
             throw new UserNotFoundException("User not found");
         }
+
         return mapToResponse(user.get());
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     public List<UserResponse> getAllUsers() {
 
         List<User> users = userRepository.findAll();
 
-        return users.
-                stream()
+        return users.stream()
                 .map(this::mapToResponse)
                 .toList();
-
-
-
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Transactional
-    public UserResponse updateUser(Long id, UpdateUserRequest request) {
+    public UserResponse updateUser(
+            Long id, UpdateUserRequest request) {
 
         Optional<User> user = userRepository.findById(id);
 
-        if(!user.isPresent()){
-            throw new UserNotFoundException("user not found");
-        }
-        String email = request.
-                getEmail().
-                trim().
-                toLowerCase();
-        if(userRepository.existsByEmailAndIdNot(email,id)){
-            throw new DuplicateEmailException("user already register");
+        if (!user.isPresent()) {
+            throw new UserNotFoundException("User not found");
         }
 
-            user.get().setName(request.getName());
-            user.get().setEmail(email);
+        String email = request.getEmail()
+                .trim()
+                .toLowerCase(Locale.ROOT);
 
+        if (userRepository.existsByEmailAndIdNot(email, id)) {
+            throw new DuplicateEmailException(
+                    "Email is already registered");
+        }
 
+        user.get().setName(request.getName());
+        user.get().setEmail(email);
 
         return mapToResponse(user.get());
     }
-    public Page<UserResponse> getPaginatedUsers(int page, int size,String sortBy,String direction,boolean activeOnly) {
 
+    @PreAuthorize("hasRole('ADMIN')")
+    public Page<UserResponse> getPaginatedUsers(
+            int page,
+            int size,
+            String sortBy,
+            String direction,
+            boolean activeOnly) {
 
         if (page < 0) {
             throw new IllegalArgumentException(
@@ -144,14 +150,16 @@ public class UserService {
             throw new IllegalArgumentException(
                     "Page size must be between 1 and 100");
         }
+
         Set<String> allowedFields = Set.of(
                 "id", "name", "email", "createdAt"
         );
 
         if (sortBy == null || !allowedFields.contains(sortBy)) {
-            throw new IllegalArgumentException("Invalid sorting field");
+            throw new IllegalArgumentException(
+                    "Invalid sorting field");
         }
-        // Step 1: Create Pageable object
+
         Sort sort;
 
         if ("asc".equalsIgnoreCase(direction)) {
@@ -163,8 +171,8 @@ public class UserService {
                     "Direction must be asc or desc");
         }
 
-        Pageable pageable = PageRequest.of(page,size,sort);
-        // Step 2: Retrieve paginated users
+        Pageable pageable = PageRequest.of(page, size, sort);
+
         Page<User> users;
 
         if (activeOnly) {
@@ -172,22 +180,24 @@ public class UserService {
         } else {
             users = userRepository.findAll(pageable);
         }
-        // Step 3: Convert User entities into UserResponse
-        Page<UserResponse> response = users.map(this::mapToResponse);
-        // Step 4: Return result
-        return response;
+
+        return users.map(this::mapToResponse);
     }
 
-
+    @PreAuthorize("hasRole('ADMIN')")
     public Page<UserResponse> searchUsers(
             String keyword, int page, int size) {
 
+        Pageable pageable = PageRequest.of(page, size);
 
-        Pageable pageable = PageRequest.of(page,size);
-        Page<User> user = userRepository.findByNameContainingIgnoreCaseOrEmailContainingIgnoreCase(keyword,keyword,pageable);
-        Page<UserResponse> users = user.map(this::mapToResponse);
-        return users;
+        Page<User> users = userRepository
+                .findByNameContainingIgnoreCaseOrEmailContainingIgnoreCase(
+                        keyword, keyword, pageable);
+
+        return users.map(this::mapToResponse);
     }
+
+    @PreAuthorize("hasRole('ADMIN')")
     @Transactional
     public void deactivateUser(Long id) {
 
@@ -198,5 +208,17 @@ public class UserService {
         }
 
         user.get().setActive(false);
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN', 'CUSTOMER')")
+    public UserResponse getMyProfile(Long id) {
+
+        Optional<User> user = userRepository.findById(id);
+
+        if (!user.isPresent()) {
+            throw new UserNotFoundException("User not found");
+        }
+
+        return mapToResponse(user.get());
     }
 }
