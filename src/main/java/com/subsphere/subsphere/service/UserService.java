@@ -210,7 +210,7 @@ public class UserService {
         user.get().setActive(false);
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'CUSTOMER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CUSTOMER') and #id == principal.id")
     public UserResponse getMyProfile(Long id) {
 
         Optional<User> user = userRepository.findById(id);
