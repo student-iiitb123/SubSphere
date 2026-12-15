@@ -1,5 +1,6 @@
 package com.subsphere.subsphere.service;
 
+import com.subsphere.subsphere.dto.UpdateProfileRequest;
 import com.subsphere.subsphere.dto.UpdateUserRequest;
 import com.subsphere.subsphere.dto.UserRegistrationRequest;
 import com.subsphere.subsphere.dto.UserResponse;
@@ -220,5 +221,22 @@ public class UserService {
         }
 
         return mapToResponse(user.get());
+    }
+
+    @Transactional
+    @PreAuthorize("hasAnyRole('ADMIN', 'CUSTOMER') and #id == principal.id")
+    public UserResponse updateMyProfile(
+            Long id, UpdateProfileRequest request) {
+
+        Optional<User> user = userRepository.findById(id);
+        if(!user.isPresent()){
+            throw new UserNotFoundException("User not found");
+        }
+
+
+        user.get().setName(request.getName());
+
+        return mapToResponse(user.get());
+
     }
 }
