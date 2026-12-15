@@ -1,10 +1,12 @@
 package com.subsphere.subsphere.service;
 
 
+import com.subsphere.subsphere.dto.LoginResponse;
 import com.subsphere.subsphere.entity.RefreshToken;
 import com.subsphere.subsphere.entity.User;
 import com.subsphere.subsphere.exception.InvalidRefreshTokenException;
 import com.subsphere.subsphere.repository.RefreshTokenRepository;
+import com.subsphere.subsphere.security.JwtService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,13 +22,16 @@ import java.util.HexFormat;
 @Service
 public class RefreshTokenService {
 
+    private final JwtService jwtService;
     private final SecureRandom secureRandom = new SecureRandom();
     private final RefreshTokenRepository refreshTokenRepository;
 
     public RefreshTokenService(
-            RefreshTokenRepository refreshTokenRepository) {
+            RefreshTokenRepository refreshTokenRepository,
+            JwtService jwtService) {
 
         this.refreshTokenRepository = refreshTokenRepository;
+        this.jwtService = jwtService;
     }
     private String generateRawToken() {
         byte[] randomBytes = new byte[32];
@@ -102,4 +107,23 @@ public class RefreshTokenService {
         return refreshToken;
     }
 
+    @Transactional
+    public LoginResponse rotateRefreshToken(String rawToken) {
+
+        RefreshToken oldToken = validateRefreshToken(rawToken);
+        User user = oldToken.getUser();
+        oldToken.setRevoked(true);
+        String accessToken = jwtService.generateToken(user.getEmail());
+        String refreshToken = createRefreshToken(user);
+        return new LoginResponse(accessToken, refreshToken, "Bearer");
+    }
+
+    @Transactional
+    public void revokeRefreshToken(String rawToken) {
+
+        String tokenHash = hashToken(rawToken);
+
+        refreshTokenRepository.findByTokenHash(tokenHash)
+                .ifPresent(token -> token.setRevoked(true));
+    }
 }

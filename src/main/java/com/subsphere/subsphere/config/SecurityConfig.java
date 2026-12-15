@@ -37,7 +37,9 @@ public class SecurityConfig {
 
                 .requestMatchers(HttpMethod.POST,
                         "/api/users/register",
-                        "/api/auth/login")
+                        "/api/auth/login",
+                        "/api/auth/refresh",
+                        "/api/auth/logout")
                 .permitAll()
 
                 .requestMatchers(HttpMethod.GET, "/api/plans/**")
