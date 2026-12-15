@@ -1,5 +1,6 @@
 package com.subsphere.subsphere.controller;
 
+import com.subsphere.subsphere.dto.UpdateProfileRequest;
 import com.subsphere.subsphere.dto.UpdateUserRequest;
 import com.subsphere.subsphere.dto.UserRegistrationRequest;
 import com.subsphere.subsphere.dto.UserResponse;
@@ -121,5 +122,18 @@ public class UserController {
         UserResponse response = userService.getMyProfile(id);
 
         return ResponseEntity.ok(response);
+    }
+
+    @PutMapping("/me")
+    public ResponseEntity<UserResponse> updateMyProfile(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @Valid @RequestBody UpdateProfileRequest request) {
+
+        Long id = userDetails.getId();
+
+        UserResponse response = userService.updateMyProfile(id, request);
+
+        return ResponseEntity.ok(response);
+
     }
 }

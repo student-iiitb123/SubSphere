@@ -228,15 +228,12 @@ public class UserService {
     public UserResponse updateMyProfile(
             Long id, UpdateProfileRequest request) {
 
-        Optional<User> user = userRepository.findById(id);
-        if(!user.isPresent()){
-            throw new UserNotFoundException("User not found");
-        }
+        User user = userRepository.findById(id)
+                .orElseThrow(() ->
+                        new UserNotFoundException("User not found"));
 
+        user.setName(request.getName());
 
-        user.get().setName(request.getName());
-
-        return mapToResponse(user.get());
-
+        return mapToResponse(user);
     }
 }

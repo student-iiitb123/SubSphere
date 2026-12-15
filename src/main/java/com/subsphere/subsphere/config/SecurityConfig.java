@@ -45,6 +45,9 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/users/me")
                 .hasAnyRole("ADMIN", "CUSTOMER")
 
+
+                .requestMatchers(HttpMethod.PUT, "/api/users/me")
+                .hasAnyRole("ADMIN", "CUSTOMER")
                 .requestMatchers("/api/users/**")
                 .hasRole("ADMIN")
                 .requestMatchers("/api/plans/**")
