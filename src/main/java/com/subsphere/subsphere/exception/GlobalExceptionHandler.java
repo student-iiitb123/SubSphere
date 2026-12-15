@@ -94,4 +94,12 @@ public class GlobalExceptionHandler {
     public String handleDisabledException(DisabledException ex){
         return "Invalid email or password";
     }
+
+    @ExceptionHandler(InvalidRefreshTokenException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public String handleInvalidRefreshToken(
+            InvalidRefreshTokenException ex) {
+
+        return ex.getMessage();
+    }
 }
