@@ -27,6 +27,28 @@ public class RefreshToken {
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
+    @Column(nullable = false, length = 36, updatable = false)
+    private String familyId;
+
+    @Column(nullable = false)
+    private boolean rotated = false;
+
+    public boolean isRotated() {
+        return rotated;
+    }
+
+    public void setRotated(boolean rotated) {
+        this.rotated = rotated;
+    }
+
+    public String getFamilyId() {
+        return familyId;
+    }
+
+    public void setFamilyId(String familyId) {
+        this.familyId = familyId;
+    }
+
     @PrePersist
     public void onCreate() {
         this.createdAt = Instant.now();
