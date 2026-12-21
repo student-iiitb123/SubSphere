@@ -44,6 +44,6 @@ public class SubscriptionController {
 
         SubscriptionResponse response =
                 subscriptionService.getSubscriptionById(id, userDetails);
-        return  ResponseEntity.status(response);
+        return  ResponseEntity.ok(response);
     }
 }
