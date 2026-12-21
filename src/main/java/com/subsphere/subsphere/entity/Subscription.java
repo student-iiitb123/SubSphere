@@ -44,6 +44,9 @@ public class Subscription {
     @Column(nullable = false)
     private Instant updatedAt;
 
+    public Subscription() {
+    }
+
     @PrePersist
     public void onCreate() {
         createdAt = Instant.now();
@@ -53,5 +56,93 @@ public class Subscription {
     @PreUpdate
     public void onUpdate() {
         updatedAt = Instant.now();
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
+
+    public Plan getPlan() {
+        return plan;
+    }
+
+    public void setPlan(Plan plan) {
+        this.plan = plan;
+    }
+
+    public SubscriptionStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(SubscriptionStatus status) {
+        this.status = status;
+    }
+
+    public BigDecimal getPriceSnapshot() {
+        return priceSnapshot;
+    }
+
+    public void setPriceSnapshot(BigDecimal priceSnapshot) {
+        this.priceSnapshot = priceSnapshot;
+    }
+
+    public BillingCycle getBillingCycleSnapshot() {
+        return billingCycleSnapshot;
+    }
+
+    public void setBillingCycleSnapshot(BillingCycle billingCycleSnapshot) {
+        this.billingCycleSnapshot = billingCycleSnapshot;
+    }
+
+    public Instant getStartDate() {
+        return startDate;
+    }
+
+    public void setStartDate(Instant startDate) {
+        this.startDate = startDate;
+    }
+
+    public Instant getEndDate() {
+        return endDate;
+    }
+
+    public void setEndDate(Instant endDate) {
+        this.endDate = endDate;
+    }
+
+    public boolean isAutoRenew() {
+        return autoRenew;
+    }
+
+    public void setAutoRenew(boolean autoRenew) {
+        this.autoRenew = autoRenew;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(Instant createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(Instant updatedAt) {
+        this.updatedAt = updatedAt;
     }
 }
