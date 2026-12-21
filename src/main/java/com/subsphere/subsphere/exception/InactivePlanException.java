@@ -1,0 +1,8 @@
+package com.subsphere.subsphere.exception;
+
+public class InactivePlanException extends  RuntimeException{
+
+    public InactivePlanException(String message){
+        super(message);
+    }
+}

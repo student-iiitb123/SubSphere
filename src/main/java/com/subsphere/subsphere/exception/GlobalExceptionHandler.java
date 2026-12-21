@@ -102,4 +102,25 @@ public class GlobalExceptionHandler {
 
         return ex.getMessage();
     }
+
+    @ExceptionHandler(ActiveSubscriptionExistsException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public String handleActiveSubscriptionExists(
+            ActiveSubscriptionExistsException ex) {
+
+        return ex.getMessage();
+    }
+
+    @ExceptionHandler(InactivePlanException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public String handleInactivePlan(InactivePlanException ex){
+        return ex.getMessage();
+    }
+    @ExceptionHandler(SubscriptionNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public String handleSubscriptionNotFound(
+            SubscriptionNotFoundException ex) {
+
+        return ex.getMessage();
+    }
 }
