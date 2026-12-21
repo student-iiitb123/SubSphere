@@ -6,18 +6,17 @@ import com.subsphere.subsphere.entity.Plan;
 import com.subsphere.subsphere.entity.Subscription;
 import com.subsphere.subsphere.entity.SubscriptionStatus;
 import com.subsphere.subsphere.entity.User;
-import com.subsphere.subsphere.exception.ActiveSubscriptionExistsException;
-import com.subsphere.subsphere.exception.InactivePlanException;
-import com.subsphere.subsphere.exception.PlanNotFoundException;
-import com.subsphere.subsphere.exception.UserNotFoundException;
+import com.subsphere.subsphere.exception.*;
 import com.subsphere.subsphere.repository.PlanRepository;
 import com.subsphere.subsphere.repository.SubscriptionRepository;
 import com.subsphere.subsphere.repository.UserRepository;
+import com.subsphere.subsphere.security.CustomUserDetails;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import org.springframework.security.access.AccessDeniedException;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class SubscriptionService {
@@ -95,6 +94,33 @@ public class SubscriptionService {
                 subscriptionRepository.save(subscription);
 
         return mapToResponse(savedSubscription);
+    }
+
+
+    @Transactional(readOnly = true)
+    public SubscriptionResponse getSubscriptionById(
+            Long subscriptionId,
+            CustomUserDetails userDetails) {
+
+        Subscription s = subscriptionRepository
+                .findById(subscriptionId)
+                .orElseThrow(() ->
+                        new SubscriptionNotFoundException(
+                                "Subscription not found"));
+
+        Long loggedInUserId = userDetails.getId();
+        Long ownerId = s.getUser().getId();
+
+        boolean isAdmin = userDetails.getAuthorities()
+                .stream()
+                .anyMatch(authority ->
+                        authority.getAuthority().equals("ROLE_ADMIN"));
+
+        if (!isAdmin && !loggedInUserId.equals(ownerId)) {
+            throw new AccessDeniedException("Access denied");
+        }
+
+        return mapToResponse(s);
     }
     }
 
