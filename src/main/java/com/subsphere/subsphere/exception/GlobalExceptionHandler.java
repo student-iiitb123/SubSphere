@@ -123,4 +123,12 @@ public class GlobalExceptionHandler {
 
         return ex.getMessage();
     }
+
+    @ExceptionHandler(InvalidSubscriptionStateException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public String handleInvalidSubscriptionState(
+            InvalidSubscriptionStateException ex) {
+
+        return ex.getMessage();
+    }
 }
