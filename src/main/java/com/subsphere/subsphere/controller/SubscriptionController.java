@@ -36,4 +36,14 @@ public class SubscriptionController {
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<SubscriptionResponse> getSubscriptionById(
+            @PathVariable Long id,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+
+        SubscriptionResponse response =
+                subscriptionService.getSubscriptionById(id, userDetails);
+        return  ResponseEntity.status(response);
+    }
 }
