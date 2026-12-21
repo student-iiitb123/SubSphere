@@ -56,7 +56,8 @@ public class SecurityConfig {
                 .hasRole("ADMIN")
                 .requestMatchers(HttpMethod.POST, "/api/subscriptions")
                 .hasRole("CUSTOMER")
-
+                .requestMatchers(HttpMethod.GET, "/api/subscriptions/{id}")
+                        .hasAnyRole("ADMIN", "CUSTOMER")
 
 
                 .anyRequest().authenticated()
